@@ -9,6 +9,7 @@ import { env, isProd, isTest } from './config/env.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 import { notFoundHandler, errorHandler } from './middleware/error.js';
 import healthRoutes from './routes/health.routes.js';
+import authRoutes from './routes/auth.routes.js';
 
 /**
  * Build the Express app. Kept separate from server.js so tests can import the
@@ -38,7 +39,8 @@ export function createApp() {
   // Routes.
   app.get('/', (req, res) => res.json({ name: 'MannMitra API', version: '0.1.0' }));
   app.use('/api/health', healthRoutes);
-  // Feature routers are mounted here as they are built (auth, chat, screening, …).
+  app.use('/api/auth', authRoutes);
+  // Feature routers are mounted here as they are built (chat, screening, booking, …).
 
   // Error handling (must be last).
   app.use(notFoundHandler);
