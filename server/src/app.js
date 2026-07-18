@@ -10,6 +10,7 @@ import { apiLimiter } from './middleware/rateLimit.js';
 import { notFoundHandler, errorHandler } from './middleware/error.js';
 import healthRoutes from './routes/health.routes.js';
 import authRoutes from './routes/auth.routes.js';
+import chatRoutes, { getSos } from './routes/chat.routes.js';
 
 /**
  * Build the Express app. Kept separate from server.js so tests can import the
@@ -40,7 +41,11 @@ export function createApp() {
   app.get('/', (req, res) => res.json({ name: 'MannMitra API', version: '0.1.0' }));
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
-  // Feature routers are mounted here as they are built (chat, screening, booking, …).
+  app.use('/api/chat', chatRoutes);
+  // Always-available crisis resources — no auth, no LLM, no DB, so it works
+  // even if everything else is degraded.
+  app.get('/api/sos', getSos);
+  // Feature routers are mounted here as they are built (screening, resources, …).
 
   // Error handling (must be last).
   app.use(notFoundHandler);

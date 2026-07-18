@@ -41,4 +41,25 @@ A day-by-day changelog of the 30-day build. Each entry maps to a git commit.
 **Result:** Full register → login → me → refresh → logout flow works against `/api/auth/*`.
 
 ---
+## Day 3 — Mitra AI chatbot + crisis-safety layer
+
+**Goal:** A working empathetic chatbot that is safe by construction and costs nothing to run.
+
+- **Gemini client** (`services/ai/geminiClient.js`) wrapping `@google/generative-ai`, with
+  **graceful degradation** — no API key or an API error falls back to a canned empathetic reply,
+  so the chatbot never goes fully dark.
+- **Chat orchestration** (`services/ai/chatService.js`): crisis-detect → RAG grounding →
+  LLM reply → safety wrap. Deterministic detector runs first; the LLM is a *second opinion* only
+  for ambiguous text, and we always take the **higher** risk level (never de-escalate).
+- **HIGH-risk short-circuit:** on active-crisis language we skip the LLM entirely and return a
+  fixed, safe message + helplines — no chance of a harmful generation at the worst moment.
+- **Chat API** (`/api/chat`): send message, list sessions, fetch transcript — all working in
+  **guest mode** (anonymous students via `guestKey`) as well as logged-in.
+- **Always-on SOS** (`/api/sos`): crisis resources with no auth, no LLM, no DB write.
+- Multilingual empathetic + crisis fallbacks (en / hi / pa).
+
+**Result:** `POST /api/chat` returns grounded, safe replies; crisis phrases trigger escalation
+with accurate helplines; the endpoint works with or without a `GEMINI_API_KEY`.
+
+---
 <!-- New day entries are appended above this line as the project progresses. -->
