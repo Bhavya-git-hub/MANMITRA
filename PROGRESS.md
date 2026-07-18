@@ -62,4 +62,24 @@ A day-by-day changelog of the 30-day build. Each entry maps to a git commit.
 with accurate helplines; the endpoint works with or without a `GEMINI_API_KEY`.
 
 ---
+
+## Day 4 — Self-screening (PHQ-9 / GAD-7 / GHQ-12) + Resource Hub
+
+**Goal:** Standardised self-assessment with real scoring, plus the content library behind RAG.
+
+- **Screening instruments** (`services/screening/instruments.js`): PHQ-9, GAD-7, and GHQ-12 with
+  published questions, options, cut-off **severity bands**, and tailored advice — one source of
+  truth the client can render from.
+- **Scoring service** validates answer length/range per tool and derives score → severity →
+  advice. PHQ-9 **item 9 (self-harm)** flags risk and attaches crisis escalation to the result.
+- **Screening API** (`/api/screening`): list instruments (public), submit + score (student,
+  persisted), and personal history.
+- **Resource Hub API** (`/api/resources`): public full-text search + topic/type/language filters
+  + pagination for students; **admin-only** create/update/delete CRUD. Same `$text` index that
+  grounds Mitra's RAG answers.
+
+**Result:** A student can complete PHQ-9/GAD-7/GHQ-12 and get a scored, banded result with
+safe escalation on the self-harm item; the resource library is searchable and admin-manageable.
+
+---
 <!-- New day entries are appended above this line as the project progresses. -->

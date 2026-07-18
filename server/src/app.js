@@ -11,6 +11,8 @@ import { notFoundHandler, errorHandler } from './middleware/error.js';
 import healthRoutes from './routes/health.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import chatRoutes, { getSos } from './routes/chat.routes.js';
+import screeningRoutes from './routes/screening.routes.js';
+import resourceRoutes from './routes/resource.routes.js';
 
 /**
  * Build the Express app. Kept separate from server.js so tests can import the
@@ -42,10 +44,12 @@ export function createApp() {
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/chat', chatRoutes);
+  app.use('/api/screening', screeningRoutes);
+  app.use('/api/resources', resourceRoutes);
   // Always-available crisis resources — no auth, no LLM, no DB, so it works
   // even if everything else is degraded.
   app.get('/api/sos', getSos);
-  // Feature routers are mounted here as they are built (screening, resources, …).
+  // Feature routers are mounted here as they are built (booking, mood, forum, …).
 
   // Error handling (must be last).
   app.use(notFoundHandler);
