@@ -31,5 +31,9 @@ const postSchema = new mongoose.Schema(
 );
 
 postSchema.index({ createdAt: -1 });
+// Full-text search over the forum (title weighted above body).
+postSchema.index({ title: 'text', body: 'text' }, { weights: { title: 3, body: 1 } });
+
+export const POST_TOPICS = ['stress', 'anxiety', 'academics', 'relationships', 'sleep', 'general'];
 
 export const Post = mongoose.model('Post', postSchema);

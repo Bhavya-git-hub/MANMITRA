@@ -108,4 +108,38 @@ safe escalation on the self-harm item; the resource library is searchable and ad
 sees only what they should — counsellors see `Mitra-XXXXXX`, never a real identity.
 
 ---
+## Day 6 — Moderated peer-support forum
+
+**Goal:** A safe, anonymous space for students to support each other — safety-first, never
+de-anonymising, and self-moderating on crisis language.
+
+- **Auto-moderation** (`services/forum/moderation.js`) reuses the deterministic
+  `crisisDetector` the chatbot uses: every post/comment body is scanned as it's written.
+  High-risk → the thread is **flagged for staff** and the author is handed **helpline
+  escalation** in the response, but the content is **not silenced** (peers can still respond).
+  Medium distress → flagged for review; low/none → clean.
+- **Forum API** (`/api/forum`):
+  - Guest-friendly reads — `GET /posts` (full-text search + topic filter + `new`/`top` sort +
+    pagination) and `GET /posts/:id`. Hidden posts are invisible to everyone but moderators.
+  - Student participation — `POST /posts`, `POST /posts/:id/comments`,
+    `POST /posts/:id/upvote` (toggle), `POST /posts/:id/report`, and delete-own.
+  - Moderation (counsellor + admin) — `GET /moderation/queue`, `PATCH .../moderate`
+    (hide/unhide + resolve flags), and per-comment hide.
+- **Anonymity, enforced at serialization.** A single `serializePost` projector guarantees the
+  real `author` ObjectId and the raw `upvotes` voter list are **never** sent to any client
+  (not even admins) — authors appear only as `authorAnon` (snapshotted at write time), and
+  votes collapse to `upvoteCount` + `hasUpvoted`. `"top"` is sorted by vote count in the DB
+  (aggregation), not per-page.
+- **Search:** added a weighted `$text` index on the `Post` collection (title > body).
+- **Safety touch-up:** verification surfaced a false negative in the shared crisis detector —
+  gerund forms like *"killing myself"* / *"hanging myself"* slipped past the `-ing`-less
+  patterns. Tightened `kill`/`hang` HIGH-risk patterns to catch them (benefits chat + SOS too;
+  false negatives are the one thing the detector must not do).
+
+**Result:** Students post and reply anonymously; crisis language auto-flags the thread and
+shows the author helplines without hiding them; moderators get a queue and hide/resolve tools;
+no endpoint ever leaks a real identity or who upvoted what. Verified end-to-end (29 assertions)
+against an in-memory Mongo.
+
+---
 <!-- New day entries are appended above this line as the project progresses. -->

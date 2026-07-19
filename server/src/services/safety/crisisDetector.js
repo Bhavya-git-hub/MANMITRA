@@ -17,7 +17,7 @@
  */
 
 const HIGH_RISK_PATTERNS = [
-  /\bkill\s*(?:my\s*self|myself)\b/i,
+  /\bkill(?:ing)?\s*(?:my\s*self|myself)\b/i,
   /\bend\s+(?:my|it)\s+(?:life|all)\b/i,
   /\bwant\s+to\s+die\b/i,
   /\bsuicid(?:e|al)\b/i,
@@ -28,7 +28,7 @@ const HIGH_RISK_PATTERNS = [
   /\bself[-\s]?harm\b/i,
   /\bcut(?:ting)?\s+my\s*self\b/i,
   /\boverdose\b/i,
-  /\bhang\s+my\s*self\b/i,
+  /\bhang(?:ing)?\s+my\s*self\b/i,
 ];
 
 const MEDIUM_RISK_PATTERNS = [
