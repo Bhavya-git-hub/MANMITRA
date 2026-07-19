@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 
 export const BOOKING_STATUS = ['pending', 'confirmed', 'completed', 'cancelled'];
+export const BOOKING_MODES = ['in_person', 'video', 'phone'];
 
 // A counsellor publishes slots; a student books one. The student is referenced
 // by id but only ever shown to the counsellor via their anonId.
@@ -11,7 +12,7 @@ const bookingSchema = new mongoose.Schema(
     startsAt: { type: Date, required: true },
     endsAt: { type: Date, required: true },
     status: { type: String, enum: BOOKING_STATUS, default: 'pending', index: true },
-    mode: { type: String, enum: ['in_person', 'video', 'phone'], default: 'in_person' },
+    mode: { type: String, enum: BOOKING_MODES, default: 'in_person' },
     reason: { type: String, maxlength: 500 }, // optional note from student
     notes: { type: String, maxlength: 2000 }, // private counsellor notes
   },

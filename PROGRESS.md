@@ -82,4 +82,30 @@ with accurate helplines; the endpoint works with or without a `GEMINI_API_KEY`.
 safe escalation on the self-harm item; the resource library is searchable and admin-manageable.
 
 ---
+## Day 5 — Anonymous counsellor booking
+
+**Goal:** Let students book a counsellor without ever revealing who they are.
+
+- **Slot model semantics** without touching the schema: availability is `student == null`,
+  and the lifecycle rides the existing status enum — `pending` (open) → `confirmed` (booked) →
+  `completed` / `cancelled`. Exported `BOOKING_MODES` so validator + model share one enum.
+- **Booking API** (`/api/booking`):
+  - Public discovery — `GET /counsellors` (staff directory) and `GET /slots` (open, future
+    slots with counsellor/date/mode filters) so students can browse before logging in.
+  - Counsellor — `POST /slots` publishes one or many slots (per-slot duplicate handling on the
+    `counsellor+startsAt` unique index), `DELETE /slots/:id` (unbooked only), `GET /schedule`,
+    `PATCH /:id` to complete a session + attach private notes.
+  - Student — `POST /slots/:id/book`, `GET /mine`.
+  - Shared — `PATCH /:id/cancel`, authorised inside the controller (either party, own record).
+- **Race-safe booking:** claiming a slot is a conditional `findOneAndUpdate` (`student: null,
+  status: 'pending'`) so two students racing the same slot can't both win; a `409` is returned
+  to the loser, and a slot that lapsed mid-flight is released and rejected.
+- **Anonymity invariant enforced:** anywhere a booked student is returned to a counsellor
+  (`/schedule`, `/:id`) the student is projected to `anonId` **only** — never email or
+  displayName. Students see counsellors by their real staff profile.
+
+**Result:** A counsellor publishes availability; a student books a slot anonymously; each side
+sees only what they should — counsellors see `Mitra-XXXXXX`, never a real identity.
+
+---
 <!-- New day entries are appended above this line as the project progresses. -->
