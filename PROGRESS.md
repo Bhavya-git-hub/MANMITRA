@@ -142,4 +142,29 @@ no endpoint ever leaks a real identity or who upvoted what. Verified end-to-end 
 against an in-memory Mongo.
 
 ---
+## Day 7 — Mood tracking & trends
+
+**Goal:** A private daily check-in + journal that turns into an at-a-glance trend the student
+actually finds motivating.
+
+- **One entry per day**, upsert semantics — re-submitting a day overwrites it (guaranteed by the
+  unique `{user, date}` index), so `PUT /api/mood` is idempotent and safe to retry.
+- **Mood API** (`/api/mood`, student-only, always scoped to `req.user`):
+  - `PUT /` check-in (mood 1–5 + tags + private note, any day key, defaults to today).
+  - `GET /` windowed history (`from`/`to`/`limit`), `GET /today` (or `null`).
+  - `GET /stats` — trend summary over the last `days` days: average, mood distribution,
+    top tags, **current check-in streak**, plus a `series` array for the chart.
+  - `DELETE /:date`.
+- **Zero-dependency analytics** (`services/mood/trends.js`) — pure functions for day-key
+  arithmetic, streaks, and summarisation (no timezone/date library). The streak has a **one-day
+  grace**: it counts from yesterday when today isn't logged yet, so it doesn't read 0 all
+  morning and punish the user before they've had a chance to check in.
+- **Privacy:** entries never cross users — every query is filtered by `req.user._id`; there is
+  no cross-user or staff read path (mood data is the student's alone).
+
+**Result:** A student checks in once a day, sees their streak and a 30-day trend, and keeps a
+private journal — all personal, all their own. Verified end-to-end (27 assertions incl. unit
+tests for streak/summary math) against an in-memory Mongo.
+
+---
 <!-- New day entries are appended above this line as the project progresses. -->

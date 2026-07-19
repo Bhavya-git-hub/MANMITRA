@@ -15,6 +15,7 @@ import screeningRoutes from './routes/screening.routes.js';
 import resourceRoutes from './routes/resource.routes.js';
 import bookingRoutes from './routes/booking.routes.js';
 import forumRoutes from './routes/forum.routes.js';
+import moodRoutes from './routes/mood.routes.js';
 
 /**
  * Build the Express app. Kept separate from server.js so tests can import the
@@ -50,6 +51,7 @@ export function createApp() {
   app.use('/api/resources', resourceRoutes);
   app.use('/api/booking', bookingRoutes);
   app.use('/api/forum', forumRoutes);
+  app.use('/api/mood', moodRoutes);
   // Always-available crisis resources — no auth, no LLM, no DB, so it works
   // even if everything else is degraded.
   app.get('/api/sos', getSos);
