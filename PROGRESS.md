@@ -167,4 +167,34 @@ private journal — all personal, all their own. Verified end-to-end (27 asserti
 tests for streak/summary math) against an in-memory Mongo.
 
 ---
+## Day 8 — Admin analytics (aggregate & anonymised)
+
+**Goal:** Give staff the institutional picture — where students are struggling and whether the
+safety net is catching people — without ever exposing a student.
+
+- **Analytics API** (`/api/admin/analytics`, admin-only, rolling `?days=` window):
+  - `/overview` — headline tiles (students, counsellors, screenings, chats, bookings, posts,
+    mood check-ins, escalated chats).
+  - `/screening` — volume + severity mix per instrument, avg score, self-harm flag rate, trend.
+  - `/mood` — aggregate daily mood series, distribution, top tags.
+  - `/forum` — volume by topic + moderation backlog (flagged, hidden, still-to-action).
+  - `/bookings` — counsellor capacity utilisation (booked / published slots), status + mode mix.
+  - `/crisis` — the safety dashboard: chat sessions by risk tier, escalations, screening
+    self-harm flags, forum crisis flags. **Counts only** — never who, never what was said.
+- **Privacy is the feature, not a footnote.** All aggregation lives in
+  `services/analytics/analyticsService.js` under two hard rules: no per-student row/id/free text
+  ever leaves it, and **small cells are suppressed**. In a mental-health context a bucket of one
+  ("1 student severe on 2026-07-14") is re-identifying when combined with outside knowledge, so
+  any cohort below `MIN_COHORT` (5) reports `null` + `suppressed: true` rather than a number —
+  and suppression blanks the derived stats (`avgScore`, `avgMood`) too, not just the count.
+- **Honest clients:** every response echoes `meta.minCohort`, so the dashboard can label a
+  suppressed bucket *"fewer than 5 — hidden to protect privacy"* instead of rendering it as 0.
+- Rates are only reported once their own denominator clears the floor.
+
+**Result:** An admin gets a real dashboard — severity trends, crisis volume, moderation backlog,
+counsellor utilisation — that is mathematically incapable of pointing at an individual. Verified
+end-to-end (32 assertions), including an anonymity sweep that scans every endpoint's payload for
+student emails, `anonId`s, and ObjectIds.
+
+---
 <!-- New day entries are appended above this line as the project progresses. -->
