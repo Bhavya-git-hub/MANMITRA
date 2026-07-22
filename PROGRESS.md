@@ -197,4 +197,39 @@ end-to-end (32 assertions), including an anonymity sweep that scans every endpoi
 student emails, `anonId`s, and ObjectIds.
 
 ---
+## Day 9 — Client PWA scaffold + auth flow
+
+**Goal:** Stand up the React PWA that the eight backend days were building toward — installable,
+offline-aware, and wired to the real auth contract. Root `npm run dev` / `build` work for the
+first time.
+
+- **Tooling:** Vite + React 18, Tailwind (calm teal brand tokens), and `vite-plugin-pwa`
+  (auto-updating service worker, web manifest, app icon). Dev server **proxies `/api` → the
+  Express server on :5000**, so the httpOnly `mm_refresh` cookie (scoped to `/api/auth`) stays
+  first-party — no CORS/credentials dance in dev; prod points `VITE_API_URL` at the API origin.
+- **Auth, done properly** (`store/auth.js` + `lib/api.js`):
+  - The access token lives **in memory only** (Zustand store, never localStorage). Persistence is
+    the refresh cookie's job: on boot the app calls `/auth/refresh`, so a reload silently
+    re-authenticates without exposing a long-lived token to XSS.
+  - The API client transparently **refreshes on 401 and replays** the original request, with a
+    single shared in-flight refresh so a burst of calls triggers exactly one `/auth/refresh`, not
+    a stampede. A failed refresh clears the session.
+  - Zustand (not context) was chosen deliberately so the plain-module API client can read the
+    token and clear auth without a React tree.
+- **Shell + first screens:** app layout with anon-handle-aware nav, `ProtectedRoute` (holds on a
+  spinner during boot refresh instead of flashing `/login`), Home (hero + feature grid), Login,
+  Register (matches the server's password policy + consent + language), a thin authenticated
+  Dashboard, and 404. Register/Login surface the API's normalized error messages.
+- **Safety on the client too:** an always-visible **“Need help now”** SOS button (no auth, no
+  LLM) fetches `/api/sos`, and **falls back to a baked-in helpline list** so the crisis surface
+  works even fully offline / if the API is down — it can never fail closed. Mirrors the backend's
+  always-on SOS invariant.
+
+**Result:** `npm run dev` runs API + client together; a student can register, log in, stay
+logged in across reloads, and reach a guarded dashboard — appearing to everyone else only as
+their `Mitra-XXXXXX` handle. Verified: production `vite build` (PWA SW + manifest emitted) and a
+dev-server boot serving the app shell. Feature screens (chat, screening, booking, forum, mood)
+hang off the dashboard tiles on later days.
+
+---
 <!-- New day entries are appended above this line as the project progresses. -->
