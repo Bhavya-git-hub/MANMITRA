@@ -121,3 +121,29 @@ export async function bootstrapAuth() {
 }
 
 export const getSos = () => request('/sos', { auth: false });
+
+// --- Chat (Mitra) -------------------------------------------------------------
+// Chat supports guest mode: when nobody is logged in we pass a stable `guestKey`
+// so anonymous history works. When logged in we must NOT send one — the server
+// scopes ownership by account, and sending both would be meaningless.
+
+/** Send a message to Mitra. Returns { sessionId, reply, risk, escalation, sources, llmUsed }. */
+export function sendChatMessage({ message, sessionId, guestKey, language }) {
+  const body = { message };
+  if (sessionId) body.sessionId = sessionId;
+  if (guestKey) body.guestKey = guestKey;
+  if (language) body.language = language;
+  return request('/chat', { method: 'POST', body });
+}
+
+/** List the caller's conversations (metadata only). */
+export function listChatSessions(guestKey) {
+  const qs = guestKey ? `?guestKey=${encodeURIComponent(guestKey)}` : '';
+  return request(`/chat/sessions${qs}`);
+}
+
+/** Full transcript of one owned conversation. */
+export function getChatSession(id, guestKey) {
+  const qs = guestKey ? `?guestKey=${encodeURIComponent(guestKey)}` : '';
+  return request(`/chat/sessions/${id}${qs}`);
+}

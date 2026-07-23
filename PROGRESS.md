@@ -232,4 +232,37 @@ dev-server boot serving the app shell. Feature screens (chat, screening, booking
 hang off the dashboard tiles on later days.
 
 ---
+## Day 10 — Mitra chat screen (the first real feature UI)
+
+**Goal:** Wire the Day 3 chatbot to an actual conversation screen — including guest mode and,
+most importantly, the crisis surface.
+
+- **Chat screen** (`pages/Chat.jsx`): message bubbles, typing indicator, auto-scroll, "New chat",
+  stable `sessionId` across turns, and RAG `sources` shown as chips under a reply. On a network
+  error the student's text is **restored to the input** rather than lost — losing what someone
+  just typed about their mental state is the wrong failure mode.
+- **Guest mode honoured.** `/chat` is deliberately **public** — the backend supports anonymous
+  chat, so a student in distress can talk to Mitra without signing up first. `lib/guest.js`
+  persists a random `guestKey` in localStorage (not a secret, carries no identity) so anonymous
+  history survives a reload; it is sent **only** when logged out, since the server scopes
+  ownership by account otherwise.
+- **Escalation surfaced inline** (`EscalationCard`), never collapsible or dismissible — if the
+  safety layer decided a student should see helplines, the UI doesn't get to hide them.
+- **Tone follows risk level, and that's a safety decision.** Live testing confirmed the detector
+  is biased toward false positives by design: "stressed about my exams" returns `risk: low` *with*
+  an escalation payload. Rendering a red emergency alarm on every mildly stressed message would
+  desensitise students to it and blunt the signal when it's genuinely high. So `high` shouts
+  (red, `aria-live="assertive"`), everything else offers gently (amber, `polite`).
+- **Helpline rendering de-duplicated** into a shared `HelplineList`, now used by both the SOS
+  modal and the escalation card — the most important content in the app can't drift between copies.
+- Chat wired into the nav, the Home feature grid, and the Dashboard tile.
+
+**Result:** A student — signed in or completely anonymous — can hold a real conversation with
+Mitra, and crisis language surfaces accurate helplines inline. Verified live end-to-end against a
+running API through the Vite proxy (14 assertions): guest chat, session continuity, the crisis
+path (`risk: high` + escalation + real helplines), guest history, and the guards (no `guestKey`
+→ 400, empty message → 400, unknown session → 404). Also confirmed graceful degradation — with
+no `GEMINI_API_KEY` the canned empathetic fallback still returns a usable reply.
+
+---
 <!-- New day entries are appended above this line as the project progresses. -->

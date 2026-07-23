@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { getSos } from '../lib/api.js';
+import HelplineList from './HelplineList.jsx';
 
 // Hard-coded fallback so the crisis surface still works fully offline / if the
 // API is unreachable — a network failure must never leave a student with nothing.
@@ -58,17 +59,9 @@ export default function SosButton() {
             <h2 className="text-lg font-bold text-slate-900">You’re not alone</h2>
             <p className="mt-1 text-sm text-slate-600">{content.message}</p>
 
-            <ul className="mt-4 space-y-2">
-              {content.helplines.map((h) => (
-                <li key={h.name} className="rounded-lg border border-slate-200 p-3">
-                  <div className="font-semibold text-slate-900">{h.name}</div>
-                  <a href={`tel:${h.phone}`} className="text-lg font-bold text-brand-700">
-                    {h.phone}
-                  </a>
-                  {h.hours && <span className="ml-2 text-xs text-slate-500">{h.hours}</span>}
-                </li>
-              ))}
-            </ul>
+            <div className="mt-4">
+              <HelplineList helplines={content.helplines} />
+            </div>
 
             <p className="mt-4 text-xs text-slate-400">{content.disclaimer}</p>
             <button onClick={() => setOpen(false)} className="btn-brand mt-4 w-full">

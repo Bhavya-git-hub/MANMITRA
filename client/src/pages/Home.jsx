@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../store/auth.js';
 
 const FEATURES = [
-  { title: 'Talk to Mitra', desc: 'An empathetic AI companion, available any time.', soon: true },
+  { title: 'Talk to Mitra', desc: 'An empathetic AI companion, available any time.', to: '/chat' },
   { title: 'Self-check', desc: 'Validated screening (PHQ-9, GAD-7, GHQ-12).', soon: true },
   { title: 'Book a counsellor', desc: 'Confidential, anonymous campus sessions.', soon: true },
   { title: 'Resources', desc: 'Coping skills and psychoeducation.', soon: true },
@@ -42,19 +42,34 @@ export default function Home() {
       </section>
 
       <section className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURES.map((f) => (
-          <div key={f.title} className="card">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-slate-900">{f.title}</h3>
-              {f.soon && (
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
-                  Coming soon
-                </span>
-              )}
+        {FEATURES.map((f) => {
+          const inner = (
+            <>
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold text-slate-900">{f.title}</h3>
+                {f.soon && (
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
+                    Coming soon
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-sm text-slate-600">{f.desc}</p>
+            </>
+          );
+          return f.to ? (
+            <Link
+              key={f.title}
+              to={f.to}
+              className="card block transition hover:border-brand-300 hover:shadow"
+            >
+              {inner}
+            </Link>
+          ) : (
+            <div key={f.title} className="card">
+              {inner}
             </div>
-            <p className="mt-1 text-sm text-slate-600">{f.desc}</p>
-          </div>
-        ))}
+          );
+        })}
       </section>
 
       <p className="mt-8 text-center text-xs text-slate-400">
