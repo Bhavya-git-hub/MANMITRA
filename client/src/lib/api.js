@@ -147,3 +147,21 @@ export function getChatSession(id, guestKey) {
   const qs = guestKey ? `?guestKey=${encodeURIComponent(guestKey)}` : '';
   return request(`/chat/sessions/${id}${qs}`);
 }
+
+// --- Self-screening -----------------------------------------------------------
+// Instruments are public so the questionnaire can be read before signing up;
+// scoring and history are tied to the student's account.
+
+/** All instruments with their questions + options. */
+export const listInstruments = () => request('/screening/instruments', { auth: false });
+
+/** One instrument (PHQ9 | GAD7 | GHQ12). */
+export const getInstrument = (tool) =>
+  request(`/screening/instruments/${tool}`, { auth: false });
+
+/** Submit answers for scoring. Returns { result, escalation }. */
+export const submitScreening = (tool, answers) =>
+  request('/screening', { method: 'POST', body: { tool, answers } });
+
+/** The student's own past results (newest first). */
+export const getScreeningHistory = () => request('/screening/history');

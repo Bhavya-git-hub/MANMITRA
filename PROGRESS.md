@@ -265,4 +265,40 @@ path (`risk: high` + escalation + real helplines), guest history, and the guards
 no `GEMINI_API_KEY` the canned empathetic fallback still returns a usable reply.
 
 ---
+## Day 11 — Self-screening UI (PHQ-9 / GAD-7 / GHQ-12)
+
+**Goal:** Put the Day 4 instruments in front of students — readable before signup, scored and
+banded after, with the self-harm escalation surfaced exactly as the backend intends.
+
+- **Screening hub** (`pages/Screening.jsx`): one card per instrument (name, framing question,
+  length, honest time estimate), plus the signed-in student's own result history.
+- **Questionnaire** (`pages/ScreeningTool.jsx`): accessible `fieldset`/`legend` radio groups, a
+  sticky progress bar + submit that stays reachable without scrolling back down, and a result view
+  with score / max, a severity meter, and the instrument's tailored advice.
+- **The GHQ-12 trap, avoided.** GHQ-12 uses bimodal **0-0-1-1** scoring, so two of its four options
+  share the value `0`. Keying the radio group on the option's *value* would make picking “Better
+  than usual” also light up “Same as usual”. The UI tracks the chosen **option index** and only
+  derives values at submit time. Verification asserts this property of the payload directly, so a
+  future instrument with duplicate values can't silently reintroduce the bug.
+- **Public to read, account to score** — mirroring the API, which serves `/screening/instruments`
+  unauthenticated but requires a student for `POST /screening`. A guest can read every question
+  before deciding to sign up; the submit button explains why it's disabled instead of bouncing
+  them to `/login` mid-questionnaire and losing their answers.
+- **Escalation, unchanged in spirit.** A PHQ-9 item-9 flag renders the same non-dismissible
+  `EscalationCard` the chat uses. New `SeverityBadge` is deliberately *muted* — even “Severe” is a
+  rose tint, not an alarm. A questionnaire band is not an emergency; the crisis surface is what
+  shouts, and dressing every band as a red alert would dilute it.
+- Wired into the nav, Home feature grid, and Dashboard tile.
+
+**Result:** A student picks an instrument, answers it, and gets a scored, banded result with advice
+— and helplines immediately if the self-harm item is flagged. Verified with 21 assertions
+(instrument contract over real HTTP, the unauthenticated-submit guard, and the scoring service
+across **every reachable severity band** of all three tools), plus a production `vite build` and a
+dev-server run serving the new routes through the Vite API proxy.
+
+> **Note on verification:** this session had no MongoDB available (the sandbox blocks the
+> `mongodb-memory-server` binary download), so DB-backed paths — persistence and `/screening/history`
+> — were exercised through the scoring service and the HTTP contract rather than a live database.
+
+---
 <!-- New day entries are appended above this line as the project progresses. -->

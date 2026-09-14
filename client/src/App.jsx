@@ -5,6 +5,8 @@ import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Chat from './pages/Chat.jsx';
+import Screening from './pages/Screening.jsx';
+import ScreeningTool from './pages/ScreeningTool.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import NotFound from './pages/NotFound.jsx';
 
@@ -18,6 +20,11 @@ export default function App() {
         {/* Public on purpose: the backend supports guest chat, so a student in
             distress can talk to Mitra without signing up first. */}
         <Route path="chat" element={<Chat />} />
+        {/* Instruments are public (the API serves them unauthenticated) so a
+            student can read exactly what they'd be asked before signing up;
+            scoring is what requires an account. */}
+        <Route path="screening" element={<Screening />} />
+        <Route path="screening/:tool" element={<ScreeningTool />} />
         <Route
           path="dashboard"
           element={

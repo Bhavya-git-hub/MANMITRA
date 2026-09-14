@@ -33,6 +33,9 @@ export default function Layout() {
             <NavLink to="/chat" className={navItem}>
               Chat
             </NavLink>
+            <NavLink to="/screening" className={navItem}>
+              Self-check
+            </NavLink>
             {status === 'authed' ? (
               <>
                 <span className="ml-2 hidden text-sm text-slate-500 sm:inline">

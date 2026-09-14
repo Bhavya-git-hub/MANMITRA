@@ -7,7 +7,7 @@ import { useAuth } from '../store/auth.js';
  */
 const TILES = [
   { title: 'Talk to Mitra', desc: 'Start a conversation with your AI companion.', to: '/chat' },
-  { title: 'Self-check', desc: 'Take a validated screening.' },
+  { title: 'Self-check', desc: 'Take a validated screening.', to: '/screening' },
   { title: 'Book a counsellor', desc: 'Find an anonymous session slot.' },
   { title: 'Mood check-in', desc: 'Log how today felt.' },
   { title: 'Peer community', desc: 'Read and share in the forum.' },
