@@ -53,9 +53,17 @@ npm install
 # 2. Configure environment
 cp .env.example server/.env      # fill in MONGO_URI, JWT secrets, GEMINI_API_KEY
 
-# 3. Run the API in dev
-npm run dev:server               # http://localhost:5000/api/health
+# 3. Load the starter content (resource library + demo accounts)
+npm run seed                     # add --fresh to reload, --no-users for content only
+
+# 4. Run the API + client together
+npm run dev                      # API :5000 · client :5173
 ```
+
+Seeding is idempotent, so it is safe to re-run. Outside production it also creates demo
+accounts (`admin@`, `counsellor.priya@`, `counsellor.arjun@`, `student.demo@mannmitra.app`)
+with the password `MannMitra!2025` — override with `SEED_PASSWORD`. In production those
+accounts are skipped unless you pass `--demo-users` *and* set `SEED_PASSWORD` yourself.
 
 You'll need a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster and a free
 [Gemini API key](https://aistudio.google.com/app/apikey). See `.env.example` for all variables.

@@ -301,4 +301,40 @@ dev-server run serving the new routes through the Vite API proxy.
 > — were exercised through the scoring service and the HTTP contract rather than a live database.
 
 ---
+## Day 12 — Seed data: the resource library, demo accounts & availability
+
+**Goal:** Make a fresh clone actually usable. `npm run seed` was wired into `package.json` on
+Day 1 but pointed at a file that didn't exist — and without content, the Resource Hub is empty
+*and* Mitra's RAG has nothing to ground answers in.
+
+- **The library is real content, not filler** (`seed/resources.data.js`): 16 psychoeducational
+  resources across 8 topics — anxiety, depression, sleep, exam stress, relationships, peer support,
+  self-care, substance use — including 3 in Hindi. Each has a summary, 3+ search tags, and a body
+  written to be *retrievable*: the words a distressed student actually types ("can't sleep",
+  "no motivation", "panic") rather than clinical vocabulary, because the same `$text` index serves
+  both the hub's search box and `services/ai/retriever.js`.
+- **Seeder** (`seed/seed.js`) — **idempotent by construction.** Resources upsert on
+  `(title, language)`, users upsert on email (keeping their `_id` and `anonId`, so data already
+  attached to a demo account survives a re-seed), and slots lean on the existing unique
+  `(counsellor, startsAt)` index — a duplicate key is treated as "already published", not an error.
+- **It refuses to invent accounts in production.** The demo logins have known emails and a known
+  password; seeding them into a production database would hand anyone who read this repo an admin
+  account. Outside production they're created by default; in production they're skipped unless you
+  pass `--demo-users` *and* set `SEED_PASSWORD` yourself.
+- **`--fresh` only deletes what it may.** It clears seeded resources and **unbooked** slots only —
+  wiping a booked slot would silently cancel a real student's session.
+- Two counsellors get staggered weekday availability (10:00 / 11:00 / 14:00 / 16:00, 45 min, mixed
+  in-person / video / phone) for the next two weeks, so the booking screens have something to show.
+
+**Result:** `npm install && npm run seed && npm run dev` gives a working app with a stocked library,
+a grounded chatbot, bookable slots, and one account per role. Verified with 15 assertions — every
+document validated against **both** contracts it must satisfy (the Mongoose model *and* the
+`POST /api/resources` Zod schema), upsert-key uniqueness, Devanagari in the Hindi entries, a
+retrieval spot-check that common student phrasings hit the corpus, and a sweep confirming no entry
+makes a diagnostic or "cure" claim.
+
+> As on Day 11, no MongoDB was available in this session, so the seeder's document contracts and
+> data were verified offline rather than by running it against a live database.
+
+---
 <!-- New day entries are appended above this line as the project progresses. -->
