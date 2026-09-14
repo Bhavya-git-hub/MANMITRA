@@ -337,4 +337,37 @@ makes a diagnostic or "cure" claim.
 > data were verified offline rather than by running it against a live database.
 
 ---
+## Day 13 — Resource Hub UI
+
+**Goal:** Make the Day 12 library browsable — search, filters, and a reading view — with the
+whole thing public.
+
+- **Hub** (`pages/Resources.jsx`): debounced full-text search, format and language selects, topic
+  chips, a 9-per-page grid, and pagination.
+- **Filters live in the URL, not in component state.** A search that helped someone is then
+  shareable, survives a reload, and the back button steps through filters instead of leaving the
+  page. Typing is debounced *into* the URL at 300 ms so a keystroke doesn't push a history entry
+  or refire a query.
+- **New endpoint `GET /api/resources/topics`** — distinct topics with counts, aggregated over
+  published content. The chips are built from it rather than a hard-coded client list, so the UI
+  can never offer a topic that returns nothing, or miss one an admin has just started using.
+  Registered **above** `/:id`: left below it, `topics` would be matched as an id and rejected by
+  the ObjectId validator before reaching the handler. Verification asserts exactly that ordering.
+- **Stale responses can't win.** Each search effect cancels on cleanup, so a slow reply for
+  "anx" can't overwrite the results for "anxiety".
+- **Reading view** (`pages/ResourceDetail.jsx`) renders the body as **plain-text paragraphs, never
+  HTML**. The content is admin-authored, but rendering it as markup would make the hub an XSS
+  surface the moment an admin account is compromised or content is imported from elsewhere. Tags
+  are clickable and drop back into search; the page ends by offering Mitra and a self-check,
+  because reading only goes so far.
+- Empty states are honest — a filtered miss offers "clear filters", while a genuinely empty library
+  says to run `npm run seed`.
+
+**Result:** A student (signed in or not) can search the library in English or Hindi, filter by topic
+and format, and read a resource on a clean page. Verified with 15 assertions — route ordering for
+`/topics` versus `/:id`, the paging/filter query contract including that every format and language
+the UI offers is one the API accepts, and that every seeded topic is filterable — plus a production
+build and a dev-server run compiling the new modules.
+
+---
 <!-- New day entries are appended above this line as the project progresses. -->

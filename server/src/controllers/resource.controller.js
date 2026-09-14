@@ -38,6 +38,21 @@ export const listResources = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * GET /api/resources/topics — the distinct topics that actually have published
+ * content, with counts. The hub's filter chips are built from this rather than a
+ * hard-coded list on the client, so a filter can never offer a topic that
+ * returns nothing (or miss one an admin has just started using).
+ */
+export const listTopics = asyncHandler(async (req, res) => {
+  const rows = await Resource.aggregate([
+    { $match: { published: true, topic: { $nin: [null, ''] } } },
+    { $group: { _id: '$topic', count: { $sum: 1 } } },
+    { $sort: { count: -1, _id: 1 } },
+  ]);
+  res.json({ topics: rows.map((r) => ({ topic: r._id, count: r.count })) });
+});
+
 /** GET /api/resources/:id — one resource. Unpublished visible to admins only. */
 export const getResource = asyncHandler(async (req, res) => {
   const resource = await Resource.findById(req.params.id).lean();

@@ -5,7 +5,7 @@ const FEATURES = [
   { title: 'Talk to Mitra', desc: 'An empathetic AI companion, available any time.', to: '/chat' },
   { title: 'Self-check', desc: 'Validated screening (PHQ-9, GAD-7, GHQ-12).', to: '/screening' },
   { title: 'Book a counsellor', desc: 'Confidential, anonymous campus sessions.', soon: true },
-  { title: 'Resources', desc: 'Coping skills and psychoeducation.', soon: true },
+  { title: 'Resources', desc: 'Coping skills and psychoeducation.', to: '/resources' },
   { title: 'Peer community', desc: 'A moderated, anonymous support forum.', soon: true },
   { title: 'Mood tracker', desc: 'A private daily check-in and trends.', soon: true },
 ];

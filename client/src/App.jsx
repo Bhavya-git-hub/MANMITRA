@@ -7,6 +7,8 @@ import Register from './pages/Register.jsx';
 import Chat from './pages/Chat.jsx';
 import Screening from './pages/Screening.jsx';
 import ScreeningTool from './pages/ScreeningTool.jsx';
+import Resources from './pages/Resources.jsx';
+import ResourceDetail from './pages/ResourceDetail.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import NotFound from './pages/NotFound.jsx';
 
@@ -25,6 +27,9 @@ export default function App() {
             scoring is what requires an account. */}
         <Route path="screening" element={<Screening />} />
         <Route path="screening/:tool" element={<ScreeningTool />} />
+        {/* Public: there is no good reason to put coping skills behind a signup. */}
+        <Route path="resources" element={<Resources />} />
+        <Route path="resources/:id" element={<ResourceDetail />} />
         <Route
           path="dashboard"
           element={

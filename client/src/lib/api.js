@@ -165,3 +165,25 @@ export const submitScreening = (tool, answers) =>
 
 /** The student's own past results (newest first). */
 export const getScreeningHistory = () => request('/screening/history');
+
+// --- Resource hub -------------------------------------------------------------
+// Entirely public: psychoeducation shouldn't be behind a login.
+
+/** Browse/search the library. Returns { resources, pagination }. */
+export function listResources({ q, topic, type, language, page, limit } = {}) {
+  const params = new URLSearchParams();
+  if (q) params.set('q', q);
+  if (topic) params.set('topic', topic);
+  if (type) params.set('type', type);
+  if (language) params.set('language', language);
+  if (page) params.set('page', page);
+  if (limit) params.set('limit', limit);
+  const qs = params.toString();
+  return request(`/resources${qs ? `?${qs}` : ''}`, { auth: false });
+}
+
+/** Topics that actually have published content, with counts. */
+export const listResourceTopics = () => request('/resources/topics', { auth: false });
+
+/** One resource, in full. */
+export const getResource = (id) => request(`/resources/${id}`, { auth: false });

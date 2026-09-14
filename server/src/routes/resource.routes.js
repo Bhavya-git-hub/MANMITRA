@@ -9,6 +9,7 @@ import {
 } from '../validators/resource.validation.js';
 import {
   listResources,
+  listTopics,
   getResource,
   createResource,
   updateResource,
@@ -21,6 +22,9 @@ const router = Router();
 const optionalAuth = authenticate({ required: false });
 
 router.get('/', validate(listResourcesSchema), listResources);
+// Must stay ABOVE '/:id' — otherwise 'topics' is matched as an id and rejected
+// by the ObjectId validator before it ever reaches this handler.
+router.get('/topics', listTopics);
 router.get('/:id', optionalAuth, validate(resourceIdParam), getResource);
 
 // Admin-only content management.

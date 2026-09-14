@@ -11,7 +11,7 @@ const TILES = [
   { title: 'Book a counsellor', desc: 'Find an anonymous session slot.' },
   { title: 'Mood check-in', desc: 'Log how today felt.' },
   { title: 'Peer community', desc: 'Read and share in the forum.' },
-  { title: 'Resources', desc: 'Browse coping skills.' },
+  { title: 'Resources', desc: 'Browse coping skills.', to: '/resources' },
 ];
 
 export default function Dashboard() {
